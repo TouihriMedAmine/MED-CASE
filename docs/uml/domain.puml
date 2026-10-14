@@ -1,0 +1,52 @@
+@startuml medcase-domain
+skinparam shadowing false
+hide circle
+
+class User {
+  role
+  year
+  specialty
+}
+class ClinicalCase {
+  title
+  specialty
+  level
+  status: draft | published
+  expected keywords
+  expected diagnosis
+  four weights
+}
+class Attempt {
+  status
+  keywords
+  summary
+  map notions
+  diagnosis
+  automatic score
+  final mark
+}
+class AttemptAnalysis {
+  reasoning score
+  strengths
+  gaps
+  debrief
+}
+class TutorHint {
+  level
+  message
+}
+class StudentProfile {
+}
+class Competency {
+  code
+  score
+}
+
+User "1" -- "0..*" Attempt : writes >
+User "1" -- "0..*" ClinicalCase : authors >
+ClinicalCase "1" -- "0..*" Attempt
+Attempt "1" -- "0..1" AttemptAnalysis
+Attempt "1" -- "0..5" TutorHint
+User "1" -- "1" StudentProfile
+StudentProfile "1" -- "10" Competency
+@enduml

@@ -1,0 +1,155 @@
+% !TEX root = ../main.tex
+\chapter{Implementation}
+
+\section{Authentication and roles}
+An account carries a role, a year, a specialty and an institution. Registration creates a student. Staff may create a student or a trainer. Figure~\ref{fig:login} is the screen used in the interface check. Passwords that the page can display were masked before the capture.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.78\textwidth,height=6.2cm,keepaspectratio]{01_login.png}
+\caption{Sign-in. The three roles are offered. Credentials the page can print were masked.}
+\label{fig:login}
+\end{figure}
+
+After sign-in, a student sees one home rather than a menu of models. Figure~\ref{fig:home} is that home. It names the next case and the competencies the platform has evidence for. The next case follows the rubric mark, not the reasoning score. A competency moves only when a submitted copy, or a later reasoning reading, gives it something to measure. An empty profile is not treated as a weak student.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth,height=6.6cm,keepaspectratio]{02_student_dashboard.png}
+\caption{The student home: the suggested next case and the competencies that already have evidence.}
+\label{fig:home}
+\end{figure}
+
+Those bars are not a second grade. The profile groups the evidence into ordinary clinical tasks: taking a history, reading signs and measurements, reading a laboratory result, holding a differential diagnosis, choosing and justifying a treatment, and explaining the decision. Measurements and laboratory results stay unset until a case contains them. Treatment moves only after a reasoning reading. Hints are counted, and they do not change a bar. Removing a copy removes its history. It does not recompute the profile by itself.
+
+\section{The case library}
+A student then chooses among published cases. Each card shows the specialty, the announced level, and whether that student's copy is untouched, open, or already marked. A draft never appears here. Figure~\ref{fig:library} was captured during the interface check. One card, labelled as a demonstration, was created for that check and removed afterwards. The other cards are the published teaching cases.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth,height=6.8cm,keepaspectratio]{03_case_library.png}
+\caption{The published library. The demonstration card was removed after the check. Drafts are not listed.}
+\label{fig:library}
+\end{figure}
+
+\section{From the library to the result}
+The path a student actually follows is short. Figure~\ref{fig:path} states the gates. A hint exists only while the copy is open. The reasoning reading exists only after the automatic score. The trainer's mark, if it comes, comes last.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth,height=0.38\textheight,keepaspectratio]{medcase-activity.pdf}
+\caption{The student path. The model is optional, and it is never the step that produces the grade.}
+\label{fig:path}
+\end{figure}
+
+\section{The workshop and the submission}
+The student opens one published case and writes four things: keywords, a summary, the notions of a concept map, and a diagnosis. The map is a list of notions, not a diagram the student draws. The copy can be saved while it is open. After submission it locks. Figure~\ref{fig:solving} shows a temporary case, created for the check and deleted afterwards, before it was submitted.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth,height=6.6cm,keepaspectratio]{05_case_solving.png}
+\caption{The workshop before submission: narrative, keywords, summary, notions and diagnosis.}
+\label{fig:solving}
+\end{figure}
+
+Submission applies the rubric and returns the automatic score. Figure~\ref{fig:submit} is that moment. The screen shows 100 for a complete answer on the temporary case. It does not show a reasoning score, because none has been requested.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth,height=6.4cm,keepaspectratio]{06_submission_result.png}
+\caption{The automatic score after submission. The reasoning score is not part of this screen.}
+\label{fig:submit}
+\end{figure}
+
+\section{The rubric}
+The default weights are those of Table~\ref{tab:weights}. A trainer may change them, but the four numbers must still sum to 100.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{p{2.6cm}p{9.4cm}c}
+\toprule
+Component & What is marked & Points \\
+\midrule
+Keywords & Share of the expected terms the student used & 40 \\
+Summary & A developed summary. A very short one is discounted. & 30 \\
+Concept map & A small set of notions. Further notions stop adding points. & 20 \\
+Diagnosis & The expected phrase, or partial credit for another diagnosis. & 10 \\
+\midrule
+Total & & 100 \\
+\bottomrule
+\end{tabular}
+\caption{Default rubric}
+\label{tab:weights}
+\end{table}
+
+Extra keywords do not lower the mark. Accents are ignored, so an unaccented word can match an accented one. An empty summary, an empty map and an empty diagnosis score nothing on their axis. A diagnosis that contains the expected phrase receives full credit; a different written diagnosis receives only partial credit.
+
+\section{One copy, read three ways}
+Consider the seeded paracetamol case, which was not rewritten for this report. The student had submitted a developed answer. The rubric gave 92. The model, asked afterwards, gave a reasoning score of 95 and a debrief that names what is still missing, including the ingested dose and the antidote. The trainer's mark remained 92. A reader who looked only at the fluent comment could think the model had graded the copy. It had not. The 95 sits beside the 92, and the mark the platform uses for the next case is 92.
+
+That next case is the acute coronary syndrome. The rule is not a medical opinion. A strong mark on a medium case is treated as one step easier than the case that was announced, and the coronary case was already open at a harder level. The suggestion cites the 92. It does not cite the 95.
+
+The same report also reads the concept map. The student had named the liver. The rubric still awards map points for the number of notions, here 20, and does not withdraw them. The model may say that paracetamol and N-acetylcysteine are missing from the map. That comment does not change the 20. Figure~\ref{fig:map} is that reading. The notions are a list. There is no drawn graph for the student to score.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth,height=6.4cm,keepaspectratio]{12_concept_map_analysis.png}
+\caption{The concept-map reading. The comment may name a missing notion. The rubric points stay at 20.}
+\label{fig:map}
+\end{figure}
+
+\section{Trainer review and the class}
+Copies still being written do not appear for review. The trainer may set a final mark and a comment. Publishing the review grades the copy and notifies the student.
+
+The class view does not call the model, and it does not use the reasoning score. It lists a student for a concrete reason, at most two: a weak mark, an empty axis, a weak competency that has evidence, or a repeated error. A student with no submitted copy is ``not started'', not in need of support. The wording does not describe a person as being at risk. Figure~\ref{fig:cohort} shows that list. One account outside the demonstration seed was masked on the figure. The support reason that remains visible is a seeded student whose concept map was empty.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth,height=6.4cm,keepaspectratio]{15_trainer_dashboard.png}
+\caption{The trainer's class view. Support is a stated reason, not a label of risk. One non-demonstration account was masked.}
+\label{fig:cohort}
+\end{figure}
+
+Staff also see a graph of published cases and of signs shared by more than one case. Drafts are excluded. Students see only the notions they themselves wrote.
+
+\section{Hints, reasoning and the concept map}
+The tutor is available only to the student who owns an open copy. Help has five levels. The first says where to look. The second asks one question. The third names a missing category, not the disease. The fourth points back at a visible fact. The fifth narrows the family of problems and still must not name the diagnosis or the treatment. A further request does not call the model.
+
+The prompt does not include the expected diagnosis. If the model's sentence names it, or names the title, the application replaces that sentence. The rule is the filter, not a hope that the model will comply. Figure~\ref{fig:tutor} was captured on the temporary case. The first hint asks the student to reread the story. The second asks about the intensity of the chest pain. Neither names the diagnosis.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth,height=6.4cm,keepaspectratio]{08_ai_tutor_hint.png}
+\caption{Two hints before submission. Neither names the expected diagnosis.}
+\label{fig:tutor}
+\end{figure}
+
+A reasoning reading is allowed only after submission. The model sees the case, the student's answer, what the rubric missed, and the automatic score, with an instruction not to copy that score. A successful reading is stored beside the copy. It may update the treatment competencies. It does not assign the automatic score. A short debrief follows. If the debrief fails, the judgement can still be kept.
+
+Figure~\ref{fig:report} is the trainer's view of the paracetamol copy. The three numbers are on the same page, and the page states that the reasoning score replaces neither of the others. The semantic reading of the concept map is on that report as well. The map points from the rubric stay at 20. The model may say which expected notions are missing. It does not change those points.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth,height=6.6cm,keepaspectratio]{07_deterministic_scoring.png}
+\caption{One report, three results: automatic score 92, reasoning score 95, trainer's mark 92.}
+\label{fig:report}
+\end{figure}
+
+During verification the model once returned a confidence of 95 where a fraction between 0 and 1 was required. The reading was not stored, and the automatic score stayed 100. The contract now reads a number above 1 as a percentage. Chapter~4 records that observation.
+
+\section{Recommendations and authoring}
+Recommendations do not call the model. A strong mark makes the observed difficulty one step easier than the case that was announced. A weak mark makes it one step harder. The mark used is the trainer's mark if one exists, otherwise the automatic score. For the student graded 92 on a medium paracetamol case, the suggested next case is the acute coronary syndrome, already open and harder. The suggestion cites that mark. It does not create a new one.
+
+A trainer may ask for a fictional case. The application rejects a draft that presents itself as real advice, that has no usable narrative, or that places the diagnosis in the title or in the text the student would see. What is saved is always a draft. Students do not see it, and the model cannot publish it. A new generation requested during validation could not be read, and nothing was saved. Figure~\ref{fig:draft} is an older draft that remains unpublished. The status on the screen is the point of the figure: the model proposed a case, and a person has not published it.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth,height=5.6cm,keepaspectratio]{18_ai_generated_case_draft.png}
+\caption{A generated case kept as a draft. Students do not see it, and the model cannot publish it.}
+\label{fig:draft}
+\end{figure}
+
+A rubric suggestion uses the same four axes and must sum to 100. It is shown to the trainer and is not saved. On the existing draft the sliders moved, and the stored weights stayed at the defaults because the trainer did not save them.
+
+\section{When the model is unavailable}
+Every stored model answer is checked against a known shape. That is what structured output means here: named fields, not a free paragraph, with one repair if a field has the wrong kind. If the model is off, unreachable, or still unusable, the student is told that the analysis is temporarily unavailable and that the usual evaluation remains. A score already given is not rolled back.

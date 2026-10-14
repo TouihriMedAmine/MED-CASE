@@ -1,0 +1,85 @@
+% !TEX root = ../main.tex
+\chapter{System design and architecture}
+
+\section{Overall architecture}
+The architectural decision that organises the system is simple. A language model may comment on a copy and may draft teaching material, but it may not be the grade and it may not be the publisher.
+
+Figure~\ref{fig:arch} shows the path that exists. The browser, a React application, sends signed requests to a Django application. It never calls the model. Django stores users, cases, copies and reviews in one relational database, SQLite in this project. When a hint or a reasoning reading is needed, Django calls a local Ollama service. Ollama runs the small Qwen model used for language and the embedding model used to compare passages. Retrieval, described below, reads the approved teaching documents stored in that same database.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{medcase-architecture.pdf}
+\caption{System architecture. Assistance stays on the same machine as the teaching application.}
+\label{fig:arch}
+\end{figure}
+
+The interface and the server were chosen because the project needs roles, a durable copy of each attempt, and a browser a student already knows how to use. The contribution is the boundary around the model.
+
+\section{The three results}
+Three numbers can exist for one submitted copy, and they must not be confused. Figure~\ref{fig:scoresidea} separates them.
+
+The \emph{automatic score} is computed by fixed rules at the moment of submission. The same answer under the same rubric always receives the same score. That property is what makes it usable as a grade. A language model does not have it.
+
+The \emph{reasoning score} is a later reading of the copy by the local model. It is stored beside the grade. It is not copied into the automatic score, and it is not used to choose the next case.
+
+The \emph{trainer's final mark} is entered by a person. When it exists, it is the mark the student is shown, and the mark used by the next-case rule and by the class view. When it does not exist, those features use the automatic score.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth,height=0.28\textheight,keepaspectratio]{medcase-scores.pdf}
+\caption{The three results. Only the solid arrows can become the mark the student is shown.}
+\label{fig:scoresidea}
+\end{figure}
+
+On the demonstration copy for paracetamol poisoning, the automatic score is 92, the reasoning score is 95, and the trainer's mark is 92. The 95 did not become the grade. That copy was not rewritten for this report.
+
+\section{Domain model}
+Figure~\ref{fig:domain} keeps only the teaching objects. A user authors cases and writes attempts. One student has at most one attempt on a given case. An attempt may later receive one analysis and up to five hints; the limit of five is a product rule, not an accident of the screen. The profile holds ten competencies. Vital-sign reading and laboratory reading stay empty until the platform has a signal for them. Approved teaching documents are stored with the case they ground, and the tutor may use them.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{medcase-domain.pdf}
+\caption{Principal domain objects. Multiplicities follow the implemented associations.}
+\label{fig:domain}
+\end{figure}
+
+\section{What each service may change}
+The boundary is a list of permissions, not a hope that the model will behave. Table~\ref{tab:writes} is that list. A service that is not mentioned does not call the model.
+
+\begin{table}[ht]
+\centering
+{\small
+\begin{tabular}{p{3.3cm}p{5.5cm}p{5.3cm}}
+\toprule
+Service & May write & May not write \\
+\midrule
+Tutor & A hint on an open copy & A score, or a sixth hint \\
+Reasoning & A reading, and treatment competencies & The automatic score \\
+Concept map & A comment on the notions & The rubric's map points \\
+Next case and class & A suggestion from the rubric & The reasoning score \\
+Case draft & A draft & Publication \\
+Rubric suggestion & A proposal on the screen & The stored weights \\
+\bottomrule
+\end{tabular}}
+\caption{What the intelligent services may change}
+\label{tab:writes}
+\end{table}
+
+Next-case suggestions and the class view do not call the model at all. They read the trainer's mark when one exists, and otherwise the automatic score. A fluent reasoning comment can therefore sit on the same report as the grade without being the number that chooses the next case or that places a student on the support list.
+
+\section{What happens at submission}
+Figure~\ref{fig:seq} is the sequence that matters. The rubric runs inside the submission. The model does not. A reasoning reading is a later, optional request. The trainer's mark is later still. If the model cannot answer, the automatic score already stored is left as it is.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{medcase-submission.pdf}
+\caption{Submission, then an optional reasoning reading, then an optional trainer's mark. The model is not on the grading path.}
+\label{fig:seq}
+\end{figure}
+
+A case is either a draft or published. A copy is in progress, submitted, or graded. Hints stop at submission. Reasoning and the concept-map reading refuse a copy that is still open. Each model call is logged with who asked and whether the answer could be used. The log does not keep the student's text.
+
+\section{Retrieval of approved teaching documents}
+Retrieval-augmented generation means that, before the model writes, the application searches approved teaching documents and gives it the passages that seem relevant \cite{lewis2020rag}. Relevance here is a comparison of embeddings, which are numeric sketches of meaning. The search prefers the case itself, then material a trainer has approved, then a medical reference. It does not prove that a passage is clinically correct. It only prefers what has been marked as approved.
+
+In MED CASE that search is used by the tutor and by the reasoning reading, not by recommendations, the class view, or case generation. The tutor also removes the expected diagnosis from any passage before the prompt is built. A hint or a reasoning reading is therefore grounded in the case and in the approved documents stored with it. The search does not use a document that has not been approved.

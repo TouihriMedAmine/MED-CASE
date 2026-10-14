@@ -1,0 +1,31 @@
+@startuml medcase-submission
+skinparam shadowing false
+actor Student
+participant "Teaching application" as APP
+participant "Rubric" as RUB
+database "Database" as DB
+actor Trainer
+participant "Local model" as LLM
+
+Student -> APP : submit keywords, summary,\nmap and diagnosis
+APP -> RUB : apply the four rules
+RUB --> APP : automatic score
+APP -> DB : store the submitted copy
+APP --> Student : automatic score\n(no reasoning score)
+
+... later, optional ...
+Student -> APP : request a reasoning reading
+APP -> LLM : case, answer, missed points
+LLM --> APP : structured judgement
+APP -> DB : store the reasoning score\nbeside the grade
+APP --> Student : reasoning score\ndoes not replace the grade
+
+... later ...
+Trainer -> APP : record a final mark
+APP -> DB : store the trainer's mark
+note over APP
+  The mark shown is the trainer's mark
+  when one exists, otherwise the automatic score.
+  The reasoning score is never that mark.
+end note
+@enduml

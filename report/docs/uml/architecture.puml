@@ -1,0 +1,16 @@
+@startuml medcase-architecture
+skinparam shadowing false
+skinparam componentStyle rectangle
+
+component "Browser\nReact interface" as UI
+component "Teaching application\nDjango" as APP
+database "Relational database\ncases, copies, documents" as DB
+component "Local model\nOllama" as LLM
+component "Retrieval\napproved passages only" as RAG
+
+UI --> APP : signed requests\nnever the model
+APP --> DB : cases, copies,\nscores, hints
+APP --> LLM : generation and embeddings
+APP --> RAG : tutor and reasoning only
+RAG --> DB : approved teaching\ndocuments
+@enduml

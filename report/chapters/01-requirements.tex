@@ -1,0 +1,62 @@
+% !TEX root = ../main.tex
+\chapter{Requirements and use cases}
+
+\section{The educational problem}
+The pedagogical setting is case-based learning. A student receives a narrative, may inspect the findings, and submits a structured answer. A review of this approach in health-professions education reports that it is generally well received and can support learning, while the evidence on which formats work best remains mixed \cite{thistlethwaite2012}. MED CASE takes one practical consequence from that review: a teaching platform needs a stable case, a stable copy, and a stable way to mark the copy.
+
+A conventional platform already authenticates a student, a trainer and an administrator; publishes a case and hides a draft; keeps one copy per student and per case; applies a rubric; lets a trainer replace the automatic mark; and supports messages, resources and badges. Those functions are necessary. They do not explain a weak justification, and they do not choose a next case from the pattern of previous copies.
+
+Four limits follow from a count-based rubric, and they are the limits the intelligent layer is written to address. Keyword overlap does not measure whether the student linked the finding to the decision. A concept map stored as a list of labels can be marked by length, and length is not meaning. A single average hides the student who repeatedly leaves a map empty. Writing a new case is slow, but an unchecked model must not be allowed to publish one.
+
+\section{Scope}
+The product is a French-language teaching application. A learner is described by a year, a specialty and an institution, so that a trainer can read a copy in its teaching context. The cases used here are fictional. Nothing in the project identifies a hospital, a real patient, or a clinical trial. The platform does not connect to a medical record and does not place orders.
+
+\section{Roles}
+Three roles are enough. Public registration creates a student only. A trainer or an administrator creates the other accounts. An administrator can do what a trainer can do, and can also manage accounts. A student cannot submit in a trainer's place, and a trainer cannot ask for a hint on a student's copy. These limits are enforced by the application, not only by the screen.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{p{3.1cm}p{10.6cm}}
+\toprule
+Role & Responsibility \\
+\midrule
+Student &
+Open a published case, save a draft, submit once, ask for hints while the copy is open, and read the personal report, the competency profile and the next-case suggestion. \\
+Trainer &
+Create and edit cases, set the rubric, review a submitted copy, record a final mark, read the class, and request a draft case or a rubric suggestion. \\
+Administrator &
+The same teaching powers as a trainer, together with the management of accounts. \\
+\bottomrule
+\end{tabular}
+\caption{What each role can do}
+\label{tab:roles}
+\end{table}
+
+\section{Requirements}
+The requirements below are read from behaviour that exists.
+\begin{enumerate}
+  \item A user signs in with a name or an email, and a password.
+  \item Students see published cases only. A draft stays invisible, and opening it does not start a copy.
+  \item Each student has one copy of each case. Submission computes the automatic score and closes the copy.
+  \item The four rubric weights must sum to 100. Any other total is refused.
+  \item A trainer may set a final mark and, on publication, notify the student.
+  \item After submission, a reasoning reading and a concept-map reading may be requested. Neither changes the automatic score.
+  \item While a copy is open, the student may request up to five hints. A hint must not name the expected diagnosis or the title of the case.
+  \item A case produced by the model is stored as a draft. A suggested rubric is shown and is not saved.
+  \item If the model is switched off, unreachable, or returns an answer the application cannot use, the student still receives the rubric result.
+\end{enumerate}
+
+Four qualities follow from the same design. Assistance stays on the school machine, and the browser never calls the model. The generator is a small model, so that a student laptop can run it; larger variants were not made the default and were not benchmarked. Where the application must consume the model's words, it asks for a structured answer, checks it, and allows one repair. Approved passages are stored and compared in the same relational database as the cases.
+
+\section{Principal workflows}
+A student opens a published case, writes keywords, a summary, a short list of notions and a diagnosis, and may save that work. Hints are available only before submission. Submission returns the automatic score and nothing from the model. A reasoning reading can be requested afterwards. A trainer later opens the copy, may record a final mark, and may look at the class for students whose copies show a concrete gap. A trainer may also ask the model for a fictional case or for a suggested rubric. In both situations the trainer remains the person who publishes.
+
+\section{Use cases}
+Figure~\ref{fig:usecases} shows the actors and the use cases the implementation supports. The administrator is a specialised trainer: every staff action is available, plus account management. Sign-in is required for every other action. Submitting a copy includes the automatic score. A hint extends work on an open case, and only then. A reasoning reading extends the report, and only after submission. Draft publication, the class view and a rubric suggestion are trainer actions. Students never see a draft.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{medcase-usecases.pdf}
+\caption{Use cases supported by the implementation. The administrator specialises the trainer and adds account management.}
+\label{fig:usecases}
+\end{figure}

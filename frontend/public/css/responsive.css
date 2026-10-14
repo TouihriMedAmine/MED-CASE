@@ -1,0 +1,361 @@
+/* ==========================================================================
+   MED CASE — Design System / Responsive
+   responsive.css : desktop → laptop → tablette → mobile
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Breakpoints
+     ≤ 1440px  Laptop grand écran      (rail resserré)
+     ≤ 1280px  Laptop                 (grilles resserrées)
+     ≤ 1120px  Tablette paysage       (sidebar en overlay, rail empilé)
+     ≤ 900px   Tablette portrait       (2 colonnes → 1)
+     ≤ 720px   Mobile                 (barre d'action empilée, tableaux cartes)
+     ≤ 520px   Petit mobile           (compaction maximale)
+   -------------------------------------------------------------------------- */
+
+/* ==========================================================================
+   ≤ 1440px — Laptop grand écran
+   ========================================================================== */
+@media (max-width: 1440px) {
+  :root { --rail-w: 296px; }
+  .page { padding: var(--sp-5); }
+  .ws--wide { grid-template-columns: minmax(0, 1fr) 280px; }
+  .auth__aside { padding: 40px 44px 34px; }
+}
+
+/* ==========================================================================
+   ≤ 1280px — Laptop
+   ========================================================================== */
+@media (max-width: 1280px) {
+  :root { --sidebar-w: 236px; }
+
+  .grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .advanced { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .topbar { padding: var(--sp-3) var(--sp-5); }
+  .page { padding: var(--sp-5); }
+  .actionbar__inner { padding: var(--sp-3) var(--sp-5); }
+  .auth { grid-template-columns: 1fr 1fr; }
+  .auth__features { grid-template-columns: 1fr; gap: var(--sp-4); }
+}
+
+/* ==========================================================================
+   ≤ 1120px — Tablette paysage : sidebar en overlay, rail empilé
+   ========================================================================== */
+@media (max-width: 1120px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 272px;
+    height: 100vh;
+    z-index: 60;
+    transform: translateX(-102%);
+    transition: transform .26s cubic-bezier(.4, 0, .2, 1);
+    box-shadow: var(--sh-lg);
+  }
+  body.sidebar-open .sidebar { transform: none; }
+
+  .ws,
+  .ws--wide { grid-template-columns: minmax(0, 1fr); }
+  .rail { position: static; }
+
+  .messenger { grid-template-columns: 280px minmax(0, 1fr); }
+  .settings { grid-template-columns: 220px minmax(0, 1fr); }
+  .stepper--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stepper--grid--3 { grid-template-columns: minmax(0, 1fr); }
+
+  .auth { grid-template-columns: 1fr; }
+  .auth__aside { display: none; }
+  .auth__main { min-height: 100vh; }
+}
+
+/* ==========================================================================
+   ≤ 980px — Tablette portrait : grilles 1 colonne
+   ========================================================================== */
+@media (max-width: 980px) {
+  .grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .messenger { grid-template-columns: minmax(0, 1fr); }
+  .thread-list { max-height: 320px; }
+
+  .profilehero__stats { margin-left: 0; width: 100%; gap: var(--sp-5); }
+  .casedetail__meta { gap: var(--sp-4); }
+}
+
+/* ==========================================================================
+   ≤ 900px — Tablette : header simplifié, pas à 2 colonnes
+   ========================================================================== */
+@media (max-width: 900px) {
+  :root { --topbar-h: 64px; }
+
+  .topbar { padding: var(--sp-3) var(--sp-4); gap: var(--sp-3); }
+  .topbar__title { font-size: 17px; }
+  .topbar__sub { display: none; }
+  .page { padding: var(--sp-4); }
+  .page__inner { gap: var(--sp-5); }
+
+  .ws { gap: var(--sp-4); }
+
+  .grid--2,
+  .grid--3,
+  .grid--4 { grid-template-columns: minmax(0, 1fr); }
+  .grid--steps,
+  .grid--steps--wide { grid-template-columns: minmax(0, 1fr); }
+  .grid--cards { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+  .settings { grid-template-columns: minmax(0, 1fr); }
+  .setnav {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 4px;
+    padding: 5px;
+    scrollbar-width: none;
+  }
+  .setnav::-webkit-scrollbar { display: none; }
+  .setnav__item { white-space: nowrap; width: auto; padding: 8px 12px; }
+
+  .stepper { flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); }
+  .step { padding-right: 0; padding-left: 42px; min-height: 46px; }
+  .step:not(:last-child)::after { display: none; }
+  .step__num { position: absolute; left: 8px; top: 6px; }
+  .step.is-active { border-radius: var(--r-sm); }
+
+  .actionbar__inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--sp-3);
+    padding: var(--sp-3) var(--sp-4);
+  }
+  .badgestrip { display: none; }
+
+  .notif { padding: var(--sp-4); }
+  .bubble { max-width: 88%; }
+  .stepper--grid { grid-template-columns: minmax(0, 1fr); }
+
+  .wrow { grid-template-columns: 34px minmax(0, 1fr) 62px; gap: var(--sp-3); }
+  .wrow__icon { width: 34px; height: 34px; }
+  .wrow__val { font-size: 16px; }
+  .kwgrid { grid-template-columns: minmax(0, 1fr); }
+  .patientframe { padding: var(--sp-4); }
+  .patientframe__story { font-size: 14px; }
+  .doc { padding: var(--sp-5) var(--sp-4); }
+  .doc__meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ==========================================================================
+   ≤ 720px — Mobile
+   ========================================================================== */
+@media (max-width: 720px) {
+  :root {
+    --sidebar-w: 100%;
+    --fs-display: 32px;
+    --fs-h1: 22px;
+    --fs-h2: 19px;
+    --fs-h3: 17px;
+  }
+
+  body { font-size: 13.5px; }
+
+  .page { padding: var(--sp-3); }
+  .page__inner { gap: var(--sp-4); }
+  .grid { gap: var(--sp-4); }
+  .grid--cards { grid-template-columns: minmax(0, 1fr); }
+
+  /* Topbar : menu burger + score condensé */
+  .topbar { padding: var(--sp-2) var(--sp-3); gap: var(--sp-2); }
+  .topbar__icon { width: 36px; height: 36px; }
+  .topbar__title { font-size: 15.5px; }
+  .topbar__sub { display: none; }
+  .usermenu__name, .usermenu__role { display: none; }
+  .usermenu__btn { padding: 4px; border-radius: 50%; }
+  .usermenu__btn > .ico { display: none; }
+  .scorepill { padding: 4px 8px 4px 10px; gap: var(--sp-2); }
+  .scorepill__label { display: none; }
+  .scorepill__value { font-size: 15px; }
+
+  /* Sidebar plein écran */
+  .sidebar { width: min(300px, 86vw); }
+  .sidebar__brand { padding: var(--sp-4) var(--sp-4) var(--sp-3); }
+  .navlink { padding: 12px var(--sp-3); }
+
+  /* Page head empilé */
+  .page-head { align-items: stretch; flex-direction: column; gap: var(--sp-3); }
+  .page-head__actions { width: 100%; }
+  .page-head__actions .btn { flex: 1 1 auto; }
+
+  /* Composants */
+  .card__head, .card__body, .card__foot { padding: var(--sp-4); }
+  .card__foot { flex-wrap: wrap; }
+  .advanced { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4); }
+  .filterbar { padding: var(--sp-3); }
+  .filterbar__grow { flex: 1 1 100%; }
+  .filterbar__sep { display: none; }
+
+  .kvlist__row { flex-wrap: wrap; padding: var(--sp-3); }
+  .kvlist__k { width: 100%; }
+  .kvlist__v { margin-left: 0; text-align: left; width: 100%; }
+
+  .casedetail__hero { gap: var(--sp-3); }
+  .casedetail__avatar { width: 50px; height: 50px; }
+
+  .tabs { gap: var(--sp-4); }
+  .tabs__item { font-size: var(--fs-sm); }
+
+  /* Barre d'action empilée */
+  .actionbar__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-3);
+    padding: var(--sp-3);
+    justify-items: stretch;
+  }
+  .actionbar__inner .btn { width: 100%; }
+  .xp { order: -1; }
+  .rankchip { justify-content: center; }
+
+  /* Tableau → cartes empilées */
+  .table--responsive thead { display: none; }
+  .table--responsive tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px var(--sp-3);
+    padding: var(--sp-4);
+    border-bottom: 1px solid var(--border-soft);
+    align-items: center;
+  }
+  .table--responsive tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .table--responsive tbody td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-500);
+    margin-bottom: 2px;
+  }
+  .table--responsive tbody td[data-label='']::before { display: none; }
+  .table--responsive tbody td.col-check { position: absolute; top: 14px; right: 14px; width: auto; }
+  .table--responsive tbody td.col-actions { grid-column: 1 / -1; text-align: left; padding-top: var(--sp-2); }
+  .table--responsive tbody td[data-primary] { grid-column: 1 / -1; }
+
+  .auth__main { padding: var(--sp-5) var(--sp-4); align-items: flex-start; }
+  .auth__card { padding: var(--sp-6) var(--sp-5); border-radius: var(--r-xl); }
+  .auth__foot-link { border-radius: 0 0 var(--r-xl) var(--r-xl); }
+
+  .toast-host { left: var(--sp-3); right: var(--sp-3); bottom: var(--sp-3); }
+  .toast { min-width: 0; max-width: none; }
+
+  .modal { padding: var(--sp-3); align-items: flex-end; }
+  .modal__panel { max-height: 92vh; }
+  .modal__foot { flex-direction: column-reverse; }
+  .modal__foot .btn { width: 100%; }
+
+  .profilehero { gap: var(--sp-4); text-align: left; }
+  .profilehero__stats { gap: var(--sp-4); justify-content: space-between; width: 100%; }
+  .profilehero__stat b { font-size: 17px; }
+
+  .setrow { flex-wrap: wrap; }
+  .setrow .btn, .setrow .switch { margin-left: auto; }
+
+  .hbar { grid-template-columns: 92px 1fr 38px; }
+  .chart-bars { height: 150px; }
+  .heatmap { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
+
+/* ==========================================================================
+   ≤ 520px — Petit mobile
+   ========================================================================== */
+@media (max-width: 520px) {
+  :root { --fs-display: 27px; --fs-h1: 20px; }
+
+  .card__title { font-size: var(--fs-base); }
+  .kpi { padding: var(--sp-4); }
+  .kpi__value { font-size: 22px; }
+
+  .auth__title { font-size: 21px; }
+  .roleswitch { grid-template-columns: 1fr; }
+
+  .btn--lg { padding: 12px 18px; font-size: 14px; }
+  .btn { padding: 9px 14px; }
+
+  .pagination button { min-width: 30px; height: 30px; padding: 0 7px; }
+  .pagination .hide-xs { display: none; }
+
+  .dropdown--end { right: 0; }
+  .heatmap { gap: 4px; }
+  .thread__item { padding: var(--sp-3); }
+  .doc__meta { grid-template-columns: minmax(0, 1fr); }
+  .doc__head { flex-direction: column; gap: var(--sp-3); }
+  .vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wrow { grid-template-columns: 30px minmax(0, 1fr) 54px; }
+}
+
+/* ==========================================================================
+   Accessibilité — respects des préférences utilisateur
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --border: #C3CEDA;
+    --border-strong: #A9B8C7;
+    --ink-600: #46566B;
+    --ink-500: #5A6A7E;
+  }
+}
+
+/* ==========================================================================
+   Impression — rapport PDF / correction
+   ========================================================================== */
+@media print {
+  @page { size: A4; margin: 16mm 14mm; }
+
+  body { background: #fff; }
+
+  .sidebar,
+  .topbar,
+  .actionbar,
+  .page-head__actions,
+  .filterbar,
+  .toast-host,
+  .modal,
+  .drawer,
+  .no-print { display: none !important; }
+
+  .app { grid-template-columns: 1fr; }
+  .page { padding: 0; }
+  .page__inner { gap: 0; max-width: none; }
+
+  /* On masque tout le rapport pour n'afficher que le document */
+  .page__inner > *:not(.doc-wrap) { display: none !important; }
+  .doc-wrap { display: block !important; }
+
+  .doc {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .card,
+  .doc { box-shadow: none; border-color: #ccc; break-inside: avoid; }
+
+  .kw { border-width: 1px; }
+  .criteriarow { break-inside: avoid; }
+  .doc__section { break-inside: avoid; }
+}

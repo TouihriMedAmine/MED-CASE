@@ -1,0 +1,47 @@
+@startuml medcase-usecases
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+actor Student
+actor Trainer
+actor Administrator
+
+rectangle "MED CASE" {
+  usecase "Sign in" as UC_SIGN
+  usecase "Open a published case" as UC_OPEN
+  usecase "Save a draft copy" as UC_SAVE
+  usecase "Submit the copy" as UC_SUBMIT
+  usecase "Receive the automatic score" as UC_SCORE
+  usecase "Ask for a hint" as UC_HINT
+  usecase "Read the report" as UC_REPORT
+  usecase "Request a reasoning reading" as UC_REASON
+  usecase "See the next case" as UC_NEXT
+  usecase "Review a submitted copy" as UC_REVIEW
+  usecase "Record a final mark" as UC_FINAL
+  usecase "Read the class" as UC_CLASS
+  usecase "Request a draft case" as UC_DRAFT
+  usecase "Request a rubric suggestion" as UC_RUBRIC
+  usecase "Manage accounts" as UC_USERS
+}
+
+Student --> UC_SIGN
+Student --> UC_OPEN
+Student --> UC_SAVE
+Student --> UC_SUBMIT
+Student --> UC_HINT
+Student --> UC_REPORT
+Student --> UC_NEXT
+Trainer --> UC_SIGN
+Trainer --> UC_REVIEW
+Trainer --> UC_FINAL
+Trainer --> UC_CLASS
+Trainer --> UC_DRAFT
+Trainer --> UC_RUBRIC
+Administrator --|> Trainer
+Administrator --> UC_USERS
+
+UC_SUBMIT ..> UC_SCORE : <<include>>
+UC_HINT ..> UC_OPEN : <<extend>>
+UC_REASON ..> UC_REPORT : <<extend>>
+@enduml
