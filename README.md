@@ -14,7 +14,7 @@ L'API est sur [http://127.0.0.1:8000/api/](http://127.0.0.1:8000/api/).
 
 ## Installation sur une machine vide
 
-`setup.bat` (Windows) et `setup.sh` (Linux) préparent un ordinateur qui n'a encore ni Python, ni Node, ni Ollama. Ils téléchargent :
+`setup.bat` (Windows), `setup.sh` (Linux) et `setup-mac.sh` (macOS) préparent un ordinateur qui n'a encore ni Python, ni Node, ni Ollama. Ils téléchargent :
 
 - Python 3.12
 - Node.js 24
@@ -35,7 +35,13 @@ Linux :
 bash setup.sh
 ```
 
-Une seconde exécution laisse en place un outil déjà installé. Sous Windows, Python et Node s'installent pour l'utilisateur courant ; une invite administrateur les installe pour tout le monde. Ollama reste dans le profil utilisateur. Sous Linux, le script demande `sudo` pour les paquets système et pour Ollama.
+macOS :
+
+```bash
+bash setup-mac.sh
+```
+
+Une seconde exécution laisse en place un outil déjà installé. Sous Windows, Python et Node s'installent pour l'utilisateur courant ; une invite administrateur les installe pour tout le monde. Ollama reste dans le profil utilisateur. Sous Linux et macOS, le script demande `sudo` pour installer Python, Node et Ollama pour tout le monde. Sans ces droits, macOS les installe dans le dossier personnel.
 
 Deux terminaux suffisent ensuite.
 
@@ -49,7 +55,7 @@ backend\.venv\Scripts\python.exe backend\manage.py runserver
 npm run dev --prefix frontend
 ```
 
-Linux : le Python du venv est `backend/.venv/bin/python`. La commande du frontend est la même.
+Linux et macOS : le Python du venv est `backend/.venv/bin/python`. La commande du frontend est la même.
 
 ## Démarrage manuel
 
@@ -70,7 +76,7 @@ npm install --prefix frontend
 npm run dev --prefix frontend
 ```
 
-Sous Linux, remplacer `backend\.venv\Scripts\python.exe` par `backend/.venv/bin/python`.
+Sous Linux et macOS, remplacer `backend\.venv\Scripts\python.exe` par `backend/.venv/bin/python`.
 
 `seed` recharge les comptes et les huit cas de démonstration sans effacer une base déjà remplie : les enregistrements existants sont mis à jour.
 
@@ -133,7 +139,7 @@ Toutes les routes sauf la connexion et l'inscription exigent `Authorization: Bea
 
 Ollama reste sur la machine. Le navigateur ne l’appelle pas. Le score déterministe des copies n’est pas remplacé.
 
-Les réglages sont dans `backend/.env.example`. `setup.bat` et `setup.sh` installent Ollama et téléchargent les modèles. Le détail est dans `OLLAMA_SETUP.md`. L’architecture est dans `SMART_MEDCASE_ARCHITECTURE.md`.
+Les réglages sont dans `backend/.env.example`. `setup.bat`, `setup.sh` et `setup-mac.sh` installent Ollama et téléchargent les modèles. Le détail est dans `OLLAMA_SETUP.md`.
 
 ```powershell
 backend\.venv\Scripts\python.exe backend\manage.py check_ai

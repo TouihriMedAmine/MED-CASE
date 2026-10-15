@@ -5,6 +5,11 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
+if [ "$(uname -s)" = "Darwin" ]; then
+  printf 'Sur macOS, lancez : bash setup-mac.sh\n' >&2
+  exit 1
+fi
+
 PY_MIN="3.12"
 NODE_VERSION="24.22.0"
 OLLAMA_MODEL="qwen3:4b"
