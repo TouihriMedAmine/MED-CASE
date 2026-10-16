@@ -1634,7 +1634,12 @@ h5 { font-size: var(--fs-lg); }
 .map { position: relative; height: 340px; }
 .map__node {
   position: absolute;
+  z-index: 1;
   transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 160px;
   padding: 6px 10px;
   border-radius: var(--r-sm);
   font-size: 11px;
@@ -1644,25 +1649,56 @@ h5 { font-size: var(--fs-lg); }
   border: 1px solid;
   background: var(--surface);
   box-shadow: var(--sh-xs);
-  white-space: nowrap;
+  white-space: normal;
   cursor: grab;
+  user-select: none;
+  touch-action: none;
 }
+.map__node.is-drag { cursor: grabbing; z-index: 5; }
+.canvas.is-hot { border-color: var(--brand-400); box-shadow: inset 0 0 0 2px var(--brand-200); }
 .map__node--cause { border-color: #F6C77A; background: #FFF6E7; color: #9A6206; }
 .map__node--mech  { border-color: #CDB4FA; background: #F5EFFF; color: #6435C8; }
 .map__node--sign  { border-color: #A9C7F7; background: #EEF4FF; color: #2A5BB8; }
 .map__node--cons  { border-color: #F6A9A9; background: #FFEFEF; color: #B93B3B; }
 .map__node--root {
+  z-index: 2;
   padding: 12px 18px;
   font-size: var(--fs-base);
   background: var(--brand-700);
   border-color: var(--brand-700);
   color: #fff;
   box-shadow: var(--sh-brand);
+  cursor: default;
 }
+.map__x {
+  display: inline-flex;
+  flex: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: .7;
+}
+.map__x:hover { opacity: 1; }
+.map__x .ico { width: 12px; height: 12px; stroke-width: 2.6; }
 .map__lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .map__legend { display: flex; flex-wrap: wrap; gap: var(--sp-4); font-size: var(--fs-xs); color: var(--ink-600); }
-.map__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.map__legend span,
+.map__kind { display: inline-flex; align-items: center; gap: 6px; }
+.map__kind {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-xs);
+  color: inherit;
+  cursor: pointer;
+}
+.map__kind.is-on { color: var(--ink-900); font-weight: 700; }
+.map__kind:disabled { cursor: default; }
 .map__legend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+.chip[draggable='true'] { cursor: grab; }
 
 /* panneau score */
 .scorebig {

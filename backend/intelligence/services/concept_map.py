@@ -1,5 +1,5 @@
 """Lecture sémantique de la carte. Le score automatique des nœuds n'est pas modifié."""
-from cases.scoring import _fold
+from cases.scoring import _fold, map_text, node_label
 from intelligence.exceptions import AIUnavailable
 from intelligence.models import ConceptMapReview
 from intelligence.schemas.case_generation import ConceptMapEvaluation
@@ -23,7 +23,7 @@ def _nodes(attempt):
     nodes = []
     seen = set()
     for raw in attempt.map_nodes or []:
-        label = str(raw).strip()
+        label = node_label(raw)
         key = _fold(label)
         if label and key and key not in seen:
             seen.add(key)
@@ -99,7 +99,7 @@ def concept_payload(attempt):
     }
 
 
-def _prompt(attempt, nodes):
+def _prompt(attempt):
     case = attempt.case
     return (
         "Lis la carte conceptuelle d'un étudiant dans une simulation pédagogique. "
@@ -112,7 +112,7 @@ def _prompt(attempt, nodes):
         f"Récit : {(case.narrative or case.summary or '')[:1200]}\n"
         f"Notions attendues : {', '.join(case.expected_keywords or []) or 'aucune'}.\n"
         f"Diagnostic attendu : {case.expected_diagnosis or 'non précisé'}.\n"
-        f"Nœuds de l'étudiant : {', '.join(nodes)}.\n"
+        f"Nœuds de l'étudiant : {map_text(attempt.map_nodes) or 'aucun'}.\n"
         f"Score automatique, à ne pas recopier : {attempt.auto_score}."
     )
 
@@ -136,7 +136,7 @@ def review_concept_map(attempt, refresh=False):
     try:
         result = generate_structured(
             ConceptMapEvaluation,
-            [{"role": "user", "content": _prompt(attempt, nodes)}],
+            [{"role": "user", "content": _prompt(attempt)}],
             operation="concept_map",
             user=attempt.student,
             attempt=attempt,

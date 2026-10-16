@@ -1,6 +1,6 @@
 """Graphe léger lu sur les cas déjà publiés. Aucun modèle, aucun brouillon."""
 from cases.models import Attempt, ClinicalCase
-from cases.scoring import _fold
+from cases.scoring import _fold, node_label
 
 
 def _staff(user):
@@ -70,7 +70,7 @@ def _student_graph(user):
         nodes = []
         seen = set()
         for raw in attempt.map_nodes or []:
-            label = str(raw).strip()
+            label = node_label(raw)
             key = _fold(label)
             if label and key and key not in seen:
                 seen.add(key)

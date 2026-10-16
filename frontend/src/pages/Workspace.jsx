@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api.js'
 import { isStaff, useAuth } from '../auth.jsx'
+import { ConceptMap, nodeDragStart } from '../components/ConceptMap.jsx'
 import { Icon } from '../components/Icon.jsx'
 import { Shell } from '../components/Shell.jsx'
 import { useUi } from '../ui.jsx'
@@ -16,7 +17,6 @@ export default function Workspace() {
   const [attempt, setAttempt] = useState(null)
   const [review, setReview] = useState(null)
   const [draft, setDraft] = useState('')
-  const [node, setNode] = useState('')
   const [vital, setVital] = useState('stable')
   const [hints, setHints] = useState([])
   const [hintNote, setHintNote] = useState('')
@@ -137,7 +137,7 @@ export default function Workspace() {
           <div className="card__body u-col u-gap-3">
             <div className="u-flex u-wrap u-gap-2">
               {attempt.keywords.map((word) => (
-                <span className="chip" key={word}>
+                <span className="chip" key={word} draggable={!locked} onDragStart={(event) => nodeDragStart(event, word)}>
                   {word}
                   {!locked ? <button className="chip__x" type="button" aria-label="Retirer" onClick={() => patch({ keywords: attempt.keywords.filter((item) => item !== word) })}><Icon name="x" /></button> : null}
                 </span>
@@ -151,7 +151,7 @@ export default function Workspace() {
             ) : null}
             <div className="u-flex u-wrap u-gap-2">
               {(item.suggestions || []).map((word) => (
-                <button className="chip chip--plain" type="button" key={word} onClick={() => addKeyword(word)}>{word}</button>
+                <button className="chip chip--plain" type="button" key={word} draggable={!locked} onDragStart={(event) => nodeDragStart(event, word)} onClick={() => addKeyword(word)}>{word}</button>
               ))}
             </div>
           </div>
@@ -166,41 +166,39 @@ export default function Workspace() {
         </section>
       </div>
 
-      <div className="grid grid--steps u-mt-5">
-        <section className="card">
-          <div className="card__head"><span className="card__title">3 · Carte conceptuelle</span></div>
-          <div className="card__body u-col u-gap-3">
+      <section className="card u-mt-5">
+        <div className="card__head">
+          <div className="card__titles">
+            <span className="card__title">3 · Carte conceptuelle</span>
+            <span className="card__sub">Glissez une notion sur la carte, puis placez-la.</span>
+          </div>
+        </div>
+        <div className="card__body">
+          <ConceptMap
+            nodes={attempt.map_nodes}
+            locked={locked}
+            title={item.title}
+            sources={[...(attempt.keywords || []), ...(item.suggestions || [])]}
+            onChange={(map_nodes) => patch({ map_nodes, step: Math.max(attempt.step, 3) })}
+          />
+        </div>
+      </section>
+
+      <section className="card u-mt-5">
+        <div className="card__head"><span className="card__title">4 · Diagnostic</span></div>
+        <div className="card__body u-col u-gap-3">
+          <input className="input" value={attempt.diagnosis || ''} disabled={locked} placeholder="Votre diagnostic" onChange={(e) => setAttempt({ ...attempt, diagnosis: e.target.value })} onBlur={() => patch({ diagnosis: attempt.diagnosis, step: 4 })} />
+          {attempt.score != null ? <p><b>Score {attempt.final_score != null ? 'final' : 'automatique'} : {attempt.score} %</b></p> : null}
+          {attempt.trainer_comment ? <p className="t-sm">{attempt.trainer_comment}</p> : null}
+          {review ? (
             <div className="u-flex u-wrap u-gap-2">
-              {(attempt.map_nodes || []).map((entry) => <span className="chip" key={entry}>{entry}</span>)}
+              {review.keyword_missed.map((word) => <span className="badge badge--danger badge--xs" key={word}>manque {word}</span>)}
+              {review.keyword_extra.map((word) => <span className="badge badge--warning badge--xs" key={word}>en trop {word}</span>)}
             </div>
-            {!locked ? (
-              <div className="u-flex u-gap-2">
-                <input className="input" value={node} onChange={(e) => setNode(e.target.value)} placeholder="Ajouter un nœud…" />
-                <button className="btn btn--outline" type="button" onClick={() => {
-                  if (!node.trim()) return
-                  patch({ map_nodes: [...(attempt.map_nodes || []), node.trim()], step: Math.max(attempt.step, 3) })
-                  setNode('')
-                }}>Ajouter</button>
-              </div>
-            ) : null}
-          </div>
-        </section>
-        <section className="card">
-          <div className="card__head"><span className="card__title">4 · Diagnostic</span></div>
-          <div className="card__body u-col u-gap-3">
-            <input className="input" value={attempt.diagnosis || ''} disabled={locked} placeholder="Votre diagnostic" onChange={(e) => setAttempt({ ...attempt, diagnosis: e.target.value })} onBlur={() => patch({ diagnosis: attempt.diagnosis, step: 4 })} />
-            {attempt.score != null ? <p><b>Score {attempt.final_score != null ? 'final' : 'automatique'} : {attempt.score} %</b></p> : null}
-            {attempt.trainer_comment ? <p className="t-sm">{attempt.trainer_comment}</p> : null}
-            {review ? (
-              <div className="u-flex u-wrap u-gap-2">
-                {review.keyword_missed.map((word) => <span className="badge badge--danger badge--xs" key={word}>manque {word}</span>)}
-                {review.keyword_extra.map((word) => <span className="badge badge--warning badge--xs" key={word}>en trop {word}</span>)}
-              </div>
-            ) : null}
-            {!locked ? <button className="btn btn--primary" type="button" onClick={submit}><Icon name="send" /> Soumettre</button> : <Link className="btn btn--outline" to={`/cases/${slug}/report`}>Voir le rapport</Link>}
-          </div>
-        </section>
-      </div>
+          ) : null}
+          {!locked ? <button className="btn btn--primary" type="button" onClick={submit}><Icon name="send" /> Soumettre</button> : <Link className="btn btn--outline" to={`/cases/${slug}/report`}>Voir le rapport</Link>}
+        </div>
+      </section>
 
       <section className="card u-mt-5">
         <div className="card__head">

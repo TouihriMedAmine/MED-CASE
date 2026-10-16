@@ -6,7 +6,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from cases.scoring import score_attempt
+from cases.scoring import map_text, score_attempt
 from intelligence.exceptions import AIUnavailable
 from intelligence.models import AttemptAnalysis, ReasoningEvent, StudentErrorPattern
 from intelligence.schemas.debrief import StudentDebrief
@@ -70,7 +70,7 @@ def _reasoning_prompt(attempt, result, events, excerpts):
         f"Diagnostic attendu : {case.expected_diagnosis}\n"
         f"Mots-clés manquants : {missed}\n"
         f"Réponse : mots-clés {attempt.keywords}; résumé {(attempt.summary or '')[:900]}; "
-        f"carte {attempt.map_nodes}; diagnostic proposé : {attempt.diagnosis or 'absent'}.\n"
+        f"carte {map_text(attempt.map_nodes) or 'vide'}; diagnostic proposé : {attempt.diagnosis or 'absent'}.\n"
         f"Score automatique, à ne pas recopier : {attempt.auto_score}.\n"
         f"Étapes observées : {', '.join(events) or 'aucune'}. Ouvrir le cas n'est pas une erreur.\n"
         f"Extraits validés : {' | '.join(excerpts) if excerpts else 'aucun document indexé, utilise seulement le cas ci-dessus.'}"

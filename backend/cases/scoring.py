@@ -12,6 +12,32 @@ def _words(text):
     return re.findall(r"[A-Za-zÀ-ÿ0-9']+", text or '')
 
 
+_KIND_NAMES = {
+    'cause': 'cause',
+    'mech': 'mécanisme',
+    'sign': 'signe',
+    'cons': 'conséquence',
+}
+
+
+def node_label(raw):
+    if isinstance(raw, dict):
+        return str(raw.get('label') or '').strip()
+    return str(raw or '').strip()
+
+
+def map_text(nodes):
+    parts = []
+    for raw in nodes or []:
+        label = node_label(raw)
+        if not label:
+            continue
+        kind = raw.get('kind') if isinstance(raw, dict) else ''
+        name = _KIND_NAMES.get(kind)
+        parts.append(f'{name} : {label}' if name else label)
+    return ', '.join(parts)
+
+
 def score_attempt(case, attempt):
     expected = [_fold(k) for k in (case.expected_keywords or [])]
     given = [_fold(k) for k in (attempt.keywords or [])]
@@ -28,7 +54,7 @@ def score_attempt(case, attempt):
     else:
         summary_rate = min(count / 50, 1) * 0.7
 
-    nodes = attempt.map_nodes or []
+    nodes = [label for label in (node_label(raw) for raw in (attempt.map_nodes or [])) if label]
     map_rate = min(len(nodes) / 4, 1) if nodes else 0
 
     diagnosis = _fold(attempt.diagnosis)
