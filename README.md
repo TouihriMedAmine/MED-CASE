@@ -1,5 +1,7 @@
 # MED CASE
 
+> Live demo & project dossier: https://touihrimedamine.github.io/portfolio/work/med-case/
+
 Plateforme d'étude de cas cliniques pour étudiants en médecine et formateurs.
 Le frontend est une application React. Le backend est une API Django.
 Les cas, copies, notes, messages et comptes sont enregistrés dans SQLite.
